@@ -5,181 +5,210 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>SonicVault</title>
+<title>SonicVault Pro</title>
 <style>
-  :root { --bg: #121212; --card: #181818; --accent: #1DB954; --text: #FFFFFF; --sub: #B3B3B3; }
+  :root { --bg: #121212; --card: #1e1e1e; --accent: #1DB954; --text: #FFFFFF; --sub: #A0A0A0; }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, sans-serif; margin: 0; padding: 0; }
-  body { background: var(--bg); color: var(--text); padding: 20px 16px 140px; user-select: none; }
-  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-top: 10px; }
-  h1 { font-size: 24px; font-weight: 800; }
-  .btn { background: var(--accent); color: #000; border: none; padding: 10px 16px; border-radius: 20px; font-weight: 700; font-size: 14px; cursor: pointer; }
-  .track-list { display: flex; flex-direction: column; gap: 10px; }
-  .track { background: var(--card); padding: 12px 16px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
-  .track.active { border: 1px solid var(--accent); }
-  .track-info { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 75%; }
-  .track-title { font-weight: 600; font-size: 15px; }
-  .track-sub { font-size: 12px; color: var(--sub); margin-top: 3px; }
-  .del-btn { background: none; border: none; color: #ff5555; font-size: 16px; padding: 5px; }
+  body { background: var(--bg); color: var(--text); padding: 16px 16px 150px; user-select: none; }
   
-  /* Lyrics Box */
-  #lyrics-box { background: #1e1e1e; border-radius: 12px; padding: 16px; margin-top: 20px; height: 180px; overflow-y: auto; text-align: center; display: none; }
-  .lyric-line { color: var(--sub); font-size: 15px; margin: 8px 0; transition: 0.2s; }
-  .lyric-line.active { color: var(--text); font-size: 18px; font-weight: 700; }
+  /* Tabs */
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; background: #1a1a1a; padding: 5px; border-radius: 12px; }
+  .tab { flex: 1; text-align: center; padding: 10px 4px; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--sub); border: none; background: none; }
+  .tab.active { background: var(--accent); color: #000; }
+
+  /* Search & Import Bar */
+  .bar { display: flex; gap: 8px; margin-bottom: 16px; }
+  input[type="text"] { flex: 1; background: var(--card); border: 1px solid #333; color: var(--text); padding: 12px 14px; border-radius: 10px; font-size: 15px; outline: none; }
+  .btn { background: var(--accent); color: #000; border: none; padding: 0 16px; border-radius: 10px; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+  .btn-small { background: #2a2a2a; color: var(--accent); border: 1px solid var(--accent); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+
+  /* Track List */
+  .track-list { display: flex; flex-direction: column; gap: 10px; }
+  .track { background: var(--card); padding: 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .track.active { border: 1px solid var(--accent); }
+  .track-info { flex: 1; overflow: hidden; }
+  .track-title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .track-sub { font-size: 12px; color: var(--sub); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .del-btn { background: none; border: none; color: #ff5555; font-size: 16px; padding: 6px; }
+
+  /* Lyrics */
+  #lyrics-box { background: #181818; border-radius: 12px; padding: 16px; margin-top: 16px; height: 170px; overflow-y: auto; text-align: center; display: none; border: 1px solid #2a2a2a; }
+  .lyric-line { color: var(--sub); font-size: 14px; margin: 8px 0; transition: 0.2s; }
+  .lyric-line.active { color: var(--text); font-size: 17px; font-weight: 700; }
 
   /* Bottom Player */
-  .player { position: fixed; bottom: 0; left: 0; right: 0; background: #202020; padding: 14px 20px 28px; border-top: 1px solid #333; }
-  .now-playing { font-size: 14px; font-weight: 700; margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  input[type="range"] { width: 100%; accent-color: var(--accent); margin-bottom: 10px; }
+  .player { position: fixed; bottom: 0; left: 0; right: 0; background: #1c1c1c; padding: 12px 18px 26px; border-top: 1px solid #2e2e2e; }
+  .now-playing { font-size: 14px; font-weight: 700; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .now-sub { font-size: 11px; color: var(--accent); margin-bottom: 8px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); margin-bottom: 8px; }
   .controls { display: flex; justify-content: space-around; align-items: center; }
   .ctrl-btn { background: none; border: none; color: var(--text); font-size: 22px; }
-  .play-btn { background: var(--text); color: #000; width: 44px; height: 44px; border-radius: 50%; font-size: 18px; font-weight: bold; }
+  .play-btn { background: var(--text); color: #000; width: 42px; height: 42px; border-radius: 50%; font-size: 17px; font-weight: bold; }
 </style>
 </head>
 <body>
 
-<header>
-  <h1>Offline Vault</h1>
-  <label class="btn">
-    + Import Audio
-    <input type="file" id="file-input" accept="audio/*" multiple hidden>
-  </label>
-</header>
-
-<div class="track-list" id="track-list"></div>
-
-<div id="lyrics-box">
-  <div id="lyrics-content">No lyrics loaded</div>
+<div class="tabs">
+  <button class="tab active" id="tab-yt" onclick="switchTab('yt')">YouTube Music</button>
+  <button class="tab" id="tab-audius" onclick="switchTab('audius')">Audius</button>
+  <button class="tab" id="tab-vault" onclick="switchTab('vault')">Offline Vault</button>
 </div>
 
+<!-- Online Search View -->
+<div id="view-search">
+  <div class="bar">
+    <input type="text" id="search-input" placeholder="Search songs or artists..." onkeypress="if(event.key==='Enter') runSearch()">
+    <button class="btn" onclick="runSearch()">Search</button>
+  </div>
+  <div class="track-list" id="search-results">
+    <p style="color:#777; text-align:center; margin-top:30px;">Search millions of tracks online or tap "Save" to keep them offline.</p>
+  </div>
+</div>
+
+<!-- Offline Vault View -->
+<div id="view-vault" style="display:none;">
+  <div class="bar">
+    <label class="btn" style="width:100%; padding:12px;">
+      + Import Local Audio Files (MP3/M4A)
+      <input type="file" id="file-input" accept="audio/*" multiple hidden>
+    </label>
+  </div>
+  <div class="track-list" id="vault-list"></div>
+</div>
+
+<!-- Synced Lyrics Box -->
+<div id="lyrics-box"><div id="lyrics-content">No lyrics loaded</div></div>
+
+<!-- Bottom Player -->
 <div class="player">
-  <div class="now-playing" id="now-playing">Select or import a song</div>
+  <div class="now-playing" id="now-playing">Nothing playing</div>
+  <div class="now-sub" id="now-sub">Ready</div>
   <input type="range" id="seek-bar" value="0" min="0" max="100">
   <div class="controls">
     <button class="ctrl-btn" onclick="prevTrack()">⏮</button>
     <button class="play-btn" id="play-btn" onclick="togglePlay()">▶</button>
     <button class="ctrl-btn" onclick="nextTrack()">⏭</button>
-    <button class="ctrl-btn" style="font-size:14px; color:var(--accent)" onclick="toggleLyrics()">Lyrics</button>
+    <button class="ctrl-btn" style="font-size:13px; color:var(--accent); font-weight:700;" onclick="toggleLyrics()">LYRICS</button>
   </div>
 </div>
 
-<audio id="audio"></audio>
+<audio id="audio" crossorigin="anonymous"></audio>
 
 <script>
-let db, tracks = [], currentIndex = -1, lyrics = [];
+let db, currentTab = 'yt', queue = [], currentIndex = -1, lyrics = [];
 const audio = document.getElementById('audio');
 const playBtn = document.getElementById('play-btn');
 const seekBar = document.getElementById('seek-bar');
 
-// 1. Setup Offline IndexedDB Storage
-const req = indexedDB.open("OfflineMusicDB", 1);
+// Public Piped API Mirrors (Fallback list if one server is busy)
+const PIPED_INSTANCES = [
+  "https://pipedapi.kavin.rocks",
+  "https://pipedapi.tokhmi.xyz",
+  "https://pipedapi.syncpundit.io",
+  "https://api-piped.mha.fi"
+];
+
+// 1. Setup Offline IndexedDB
+const req = indexedDB.open("SonicVaultProDB", 1);
 req.onupgradeneeded = e => e.target.result.createObjectStore("songs", { keyPath: "id", autoIncrement: true });
-req.onsuccess = e => { db = e.target.result; loadTracks(); };
+req.onsuccess = e => { db = e.target.result; loadVault(); };
 
-// 2. Import Local Files Permanently
-document.getElementById('file-input').addEventListener('change', async (e) => {
-  const files = Array.from(e.target.files);
-  const tx = db.transaction("songs", "readwrite");
-  const store = tx.objectStore("songs");
-  for (let file of files) {
-    const cleanName = file.name.replace(/\.[^/.]+$/, "");
-    store.add({ name: cleanName, blob: file });
+// 2. Tab Switcher
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.getElementById('view-search').style.display = (tab === 'vault') ? 'none' : 'block';
+  document.getElementById('view-vault').style.display = (tab === 'vault') ? 'block' : 'none';
+  if (tab === 'vault') loadVault();
+}
+
+// 3. Search Engine (YouTube Music via Piped + Audius)
+async function runSearch() {
+  const q = document.getElementById('search-input').value.trim();
+  if (!q) return;
+  const box = document.getElementById('search-results');
+  box.innerHTML = '<p style="color:#aaa; text-align:center; margin-top:20px;">Searching...</p>';
+
+  if (currentTab === 'audius') {
+    try {
+      const res = await fetch(`https://audius.co{encodeURIComponent(q)}&app_name=SonicVault`);
+      const json = await res.json();
+      const results = (json.data || []).slice(0, 15).map(t => ({
+        title: t.title,
+        artist: t.user.name,
+        source: 'Audius',
+        streamUrl: `https://audius.co{t.id}/stream?app_name=SonicVault`
+      }));
+      renderSearchResults(results);
+    } catch {
+      box.innerHTML = '<p style="color:#ff5555; text-align:center;">Audius search failed. Check connection.</p>';
+    }
+  } else if (currentTab === 'yt') {
+    for (let base of PIPED_INSTANCES) {
+      try {
+        const res = await fetch(`${base}/search?q=${encodeURIComponent(q)}&filter=music_songs`);
+        if (!res.ok) continue;
+        const json = await res.json();
+        const results = (json.items || []).slice(0, 15).map(item => ({
+          title: item.title,
+          artist: item.uploaderName || 'YouTube Music',
+          source: 'YouTube',
+          videoId: item.url.split('v=')[1] || item.url.replace('/watch?v=', ''),
+          pipedBase: base
+        }));
+        renderSearchResults(results);
+        return;
+      } catch (e) { continue; }
+    }
+    box.innerHTML = '<p style="color:#ff5555; text-align:center;">YouTube mirrors busy. Try Audius tab or try again.</p>';
   }
-  tx.oncomplete = () => loadTracks();
-});
-
-function loadTracks() {
-  const tx = db.transaction("songs", "readonly");
-  tx.objectStore("songs").getAll().onsuccess = e => {
-    tracks = e.target.result;
-    renderTracks();
-  };
 }
 
-function renderTracks() {
-  const list = document.getElementById('track-list');
-  list.innerHTML = tracks.length ? '' : '<p style="color:#777; text-align:center; margin-top:40px;">Tap "+ Import Audio" to save MP3/M4A files offline.</p>';
-  tracks.forEach((t, i) => {
-    const div = document.createElement('div');
-    div.className = 'track' + (i === currentIndex ? ' active' : '');
-    div.innerHTML = `<div class="track-info" onclick="playTrack(${i})"><div class="track-title">${t.name}</div><div class="track-sub">Saved Offline</div></div>
-                     <button class="del-btn" onclick="deleteTrack(${t.id})">✕</button>`;
-    list.appendChild(div);
-  });
+function renderSearchResults(results) {
+  const box = document.getElementById('search-results');
+  if (!results.length) { box.innerHTML = '<p style="color:#777; text-align:center;">No results found.</p>'; return; }
+  window.lastSearch = results;
+  box.innerHTML = results.map((r, i) => `
+    <div class="track">
+      <div class="track-info" onclick="playFromSearch(${i})">
+        <div class="track-title">${r.title}</div>
+        <div class="track-sub">${r.artist} • ${r.source}</div>
+      </div>
+      <button class="btn-small" id="save-btn-${i}" onclick="saveStreamOffline(${i})">Save</button>
+    </div>
+  `).join('');
 }
 
-function deleteTrack(id) {
-  const tx = db.transaction("songs", "readwrite");
-  tx.objectStore("songs").delete(id);
-  tx.oncomplete = () => loadTracks();
+// Resolve YouTube audio stream URL on demand
+async function resolveAudioUrl(track) {
+  if (track.blob) return URL.createObjectURL(track.blob);
+  if (track.streamUrl) return track.streamUrl;
+  if (track.videoId) {
+    for (let base of [track.pipedBase, ...PIPED_INSTANCES]) {
+      try {
+        const res = await fetch(`${base}/streams/${track.videoId}`);
+        if (!res.ok) continue;
+        const data = await res.json();
+        const audioStreams = (data.audioStreams || []).sort((a, b) => b.bitrate - a.bitrate);
+        if (audioStreams.length) return audioStreams[0].url;
+      } catch { continue; }
+    }
+  }
+  throw new Error("Stream unavailable");
 }
 
-// 3. Playback & iOS Lock Screen Controls
-function playTrack(index) {
-  if (index < 0 || index >= tracks.length) return;
+// 4. Play & Save Stream Offline
+function playFromSearch(index) {
+  queue = window.lastSearch;
+  playQueueIndex(index);
+}
+
+async function playQueueIndex(index) {
+  if (index < 0 || index >= queue.length) return;
   currentIndex = index;
-  const track = tracks[index];
-  audio.src = URL.createObjectURL(track.blob);
-  audio.play();
-  playBtn.textContent = '⏸';
-  document.getElementById('now-playing').textContent = track.name;
-  renderTracks();
-  fetchLyrics(track.name);
-
-  if ('mediaSession' in navigator) {
-    navigator.mediaSession.metadata = new MediaMetadata({ title: track.name, artist: 'Offline Vault' });
-    navigator.mediaSession.setActionHandler('play', () => { audio.play(); playBtn.textContent = '⏸'; });
-    navigator.mediaSession.setActionHandler('pause', () => { audio.pause(); playBtn.textContent = '▶'; });
-    navigator.mediaSession.setActionHandler('previoustrack', prevTrack);
-    navigator.mediaSession.setActionHandler('nexttrack', nextTrack);
-  }
-}
-
-function togglePlay() {
-  if (!audio.src) return;
-  if (audio.paused) { audio.play(); playBtn.textContent = '⏸'; }
-  else { audio.pause(); playBtn.textContent = '▶'; }
-}
-function nextTrack() { playTrack((currentIndex + 1) % tracks.length); }
-function prevTrack() { playTrack((currentIndex - 1 + tracks.length) % tracks.length); }
-
-audio.addEventListener('timeupdate', () => {
-  if (audio.duration) seekBar.value = (audio.currentTime / audio.duration) * 100;
-  syncLyrics(audio.currentTime);
-});
-audio.addEventListener('ended', nextTrack);
-seekBar.addEventListener('input', () => { if (audio.duration) audio.currentTime = (seekBar.value / 100) * audio.duration; });
-
-// 4. Liner-Style Synced Lyrics Fetcher (via LRCLIB)
-function toggleLyrics() {
-  const box = document.getElementById('lyrics-box');
-  box.style.display = box.style.display === 'block' ? 'none' : 'block';
-}
-
-async function fetchLyrics(title) {
-  lyrics = [];
-  const box = document.getElementById('lyrics-content');
-  box.innerHTML = 'Searching synced lyrics...';
+  const track = queue[index];
+  document.getElementById('now-playing').textContent = track.title;
+  document.getElementById('now-sub').textContent = `Loading from ${track.source}...`;
+  
   try {
-    const res = await fetch(`https://lrclib.net{encodeURIComponent(title)}`);
-    const data = await res.json();
-    if (data && data[0] && data[0].syncedLyrics) {
-      lyrics = data[0].syncedLyrics.split('\n').map(line => {
-        const match = line.match(/\[(\d+):(\d+\.\d+)\](.*)/);
-        return match ? { time: parseInt(match[1]) * 60 + parseFloat(match[2]), text: match[3].trim() } : null;
-      }).filter(Boolean);
-      box.innerHTML = lyrics.map((l, i) => `<div class="lyric-line" id="l-${i}">${l.text || '♪'}</div>`).join('');
-    } else { box.innerHTML = 'No synced lyrics found (or offline)'; }
-  } catch { box.innerHTML = 'Offline mode: Connect to fetch lyrics'; }
-}
-
-function syncLyrics(time) {
-  if (!lyrics.length) return;
-  let activeIdx = lyrics.findIndex((l, i) => time >= l.time && (!lyrics[i+1] || time < lyrics[i+1].time));
-  document.querySelectorAll('.lyric-line').forEach((el, i) => {
-    el.classList.toggle('active', i === activeIdx);
-    if (i === activeIdx) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  });
-}
-</script>
-</body>
-</html>
